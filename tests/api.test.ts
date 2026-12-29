@@ -144,21 +144,34 @@ test('tracking-only mode has no staff endpoints', async (t) => {
 
 test('restart preserves changes and a history failure rolls back the order update', (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'papertrail-'))
-  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  // Windows cannot delete an open SQLite file. Close each connection in the
+  // test body, even on failure, and reserve the cleanup hook for the directory.
+  t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }))
   const path = join(directory, 'test.sqlite')
   const first = openStore(path)
-  first.change('PT-1001', { to: 'ISSUED', actor: 'Sam', version: 0 }, today)
-  first.close()
-  const second = openStore(path)
-  t.after(() => second.close())
-  assert.equal(second.find('PT-1001')?.stage, 'ISSUED')
+  try {
+    first.change('PT-1001', { to: 'ISSUED', actor: 'Sam', version: 0 }, today)
+  } finally {
+    first.close()
+  }
+
   const db = new DatabaseSync(path)
-  db.exec("CREATE TRIGGER fail BEFORE INSERT ON history BEGIN SELECT RAISE(ABORT, 'audit failure'); END")
-  db.close()
-  assert.throws(
-    () => second.change('PT-1001', { to: 'DELIVERED', actor: 'Uma', version: 1 }, today),
-    /audit failure/,
-  )
-  assert.equal(second.find('PT-1001')?.stage, 'ISSUED')
-  assert.equal(second.history('PT-1001').length, 1)
+  try {
+    db.exec("CREATE TRIGGER fail BEFORE INSERT ON history BEGIN SELECT RAISE(ABORT, 'audit failure'); END")
+  } finally {
+    db.close()
+  }
+
+  const second = openStore(path)
+  try {
+    assert.equal(second.find('PT-1001')?.stage, 'ISSUED')
+    assert.throws(
+      () => second.change('PT-1001', { to: 'DELIVERED', actor: 'Uma', version: 1 }, today),
+      /audit failure/,
+    )
+    assert.equal(second.find('PT-1001')?.stage, 'ISSUED')
+    assert.equal(second.history('PT-1001').length, 1)
+  } finally {
+    second.close()
+  }
 })
