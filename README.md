@@ -68,3 +68,12 @@ ChatGPT with Codex generated the implementation, tests, documentation and captio
 Personal time reported so far was about **one hour**. The automated build and review ran separately.
 
 This is a local exercise with fictional data. A typed operator name is an audit label. The default server binds to loopback and exposes staff routes locally. Before any public deployment, add verified staff access, isolate customer traffic, rate-limit lookups and agree on a recovery process for mistakes. Next, record follow-up dates so the morning list can skip holds already handled today.
+
+## Testing Experience
+
+I tested the application locally on Windows using Node.js
+22.17.0. During testing, I encountered TypeScript execution
+issues and a SQLite file-locking issue during test cleanup.
+
+I also verified the order dashboard, priority ranking,
+stage transitions and customer tracking functionality.
