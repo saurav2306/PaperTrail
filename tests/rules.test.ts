@@ -5,9 +5,17 @@ import { steps, type Order } from '../shared/types.ts'
 
 const today = '2027-01-11'
 const example: Order = {
-  reference: 'PT-0000', customerName: 'Test', email: 'test@example.com',
-  receivedOn: '2027-01-08', stage: 'RECEIVED', stageSince: '2027-01-08',
-  service: 'FINGERPRINT', neededBy: null, heldFrom: null, holdReason: null, version: 0,
+  reference: 'PT-0000',
+  customerName: 'Test',
+  email: 'test@example.com',
+  receivedOn: '2027-01-08',
+  stage: 'RECEIVED',
+  stageSince: '2027-01-08',
+  service: 'FINGERPRINT',
+  neededBy: null,
+  heldFrom: null,
+  holdReason: null,
+  version: 0,
 }
 
 test('the first working day AFTER receipt is day one, even across New Year', () => {
@@ -31,7 +39,11 @@ test('late, due today, two working days ahead across a weekend, and completed', 
 test('every active stage can pause and return only to its exact previous stage', () => {
   for (const stage of steps.slice(0, -1)) {
     const order = { ...example, stage }
-    const hold = transition(order, { to: 'ON_HOLD', reason: ' Missing form ', actor: 'Li', version: 0 }, today)
+    const hold = transition(
+      order,
+      { to: 'ON_HOLD', reason: ' Missing form ', actor: 'Li', version: 0 },
+      today,
+    )
     assert.equal(hold.heldFrom, stage)
     assert.equal(hold.holdReason, 'Missing form')
     for (const to of [...steps, 'ON_HOLD'] as const) {

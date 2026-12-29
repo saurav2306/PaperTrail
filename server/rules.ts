@@ -1,5 +1,13 @@
-import { nextStage, services, type Change, type CustomerStatus, type Dashboard,
-  type Order, type Row, type Timing } from '../shared/types.ts'
+import {
+  nextStage,
+  services,
+  type Change,
+  type CustomerStatus,
+  type Dashboard,
+  type Order,
+  type Row,
+  type Timing,
+} from '../shared/types.ts'
 
 export class RequestError extends Error {
   statusCode: number
@@ -61,20 +69,26 @@ export function dashboard(orders: Order[], today: string): Dashboard {
     group.push(o.reference)
     matches.set(key(o), group)
   }
-  const rows: Row[] = orders.map(o => {
+  const rows: Row[] = orders.map((o) => {
     const dueOn = dueDate(o)
     return {
-      ...o, dueOn, timing: timing(o.stage, dueOn, today),
+      ...o,
+      dueOn,
+      timing: timing(o.stage, dueOn, today),
       priorityDate: o.neededBy && o.neededBy < dueOn ? o.neededBy : dueOn,
-      possibleMatches: matches.get(key(o))!.filter(ref => ref !== o.reference),
+      possibleMatches: matches.get(key(o))!.filter((ref) => ref !== o.reference),
     }
   })
-  const picks = rows.filter(o => o.stage !== 'DELIVERED')
-    .sort((a, b) => a.priorityDate.localeCompare(b.priorityDate)
-      || a.stageSince.localeCompare(b.stageSince)
-      || a.reference.localeCompare(b.reference))
+  const picks = rows
+    .filter((o) => o.stage !== 'DELIVERED')
+    .sort(
+      (a, b) =>
+        a.priorityDate.localeCompare(b.priorityDate) ||
+        a.stageSince.localeCompare(b.stageSince) ||
+        a.reference.localeCompare(b.reference),
+    )
     .slice(0, 10)
-    .map(o => o.reference)
+    .map((o) => o.reference)
   return { today, orders: rows, picks }
 }
 
@@ -84,8 +98,11 @@ export function customerStatus(order: Order, today: string): CustomerStatus {
   const due = dueDate(order)
   const delivered = order.stage === 'DELIVERED'
   return {
-    reference: order.reference, service: services[order.service].name,
-    stage: order.stage, lastUpdate: order.stageSince,
-    target: delivered ? null : due, delayed: !delivered && due < today,
+    reference: order.reference,
+    service: services[order.service].name,
+    stage: order.stage,
+    lastUpdate: order.stageSince,
+    target: delivered ? null : due,
+    delayed: !delivered && due < today,
   }
 }

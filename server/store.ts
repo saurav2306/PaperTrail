@@ -46,15 +46,27 @@ export function openStore(path: string) {
   `)
 
   // Sample rows are snapshots. Restarting must never overwrite subsequent work.
-  const samples: Order[] = JSON.parse(readFileSync(new URL('../orders.json', import.meta.url), 'utf8'))
+  const samples: Omit<Order, 'version'>[] = JSON.parse(
+    readFileSync(new URL('../orders.json', import.meta.url), 'utf8'),
+  )
   const seed = db.prepare(`
     INSERT INTO orders (reference, customerName, email, service, receivedOn, stage, stageSince,
       neededBy, heldFrom, holdReason) VALUES (?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(reference) DO NOTHING`)
   atomic(db, () => {
     for (const o of samples) {
-      seed.run(o.reference, o.customerName, o.email.trim().toLowerCase(), o.service,
-        o.receivedOn, o.stage, o.stageSince, o.neededBy, o.heldFrom, o.holdReason)
+      seed.run(
+        o.reference,
+        o.customerName,
+        o.email.trim().toLowerCase(),
+        o.service,
+        o.receivedOn,
+        o.stage,
+        o.stageSince,
+        o.neededBy,
+        o.heldFrom,
+        o.holdReason,
+      )
     }
   })
 
@@ -81,18 +93,29 @@ export function openStore(path: string) {
     find,
     history(reference: string) {
       requireOrder(reference)
-      return db.prepare(`
+      return db
+        .prepare(
+          `
         SELECT fromStage, toStage, actor, reason, effectiveOn, recordedAt
         FROM history WHERE reference = ? ORDER BY id DESC
-      `).all(reference) as unknown as HistoryEntry[]
+      `,
+        )
+        .all(reference) as unknown as HistoryEntry[]
     },
     change(reference: string, input: Change, today: string) {
       return atomic(db, () => {
         const before = requireOrder(reference)
         const after = transition(before, input, today)
         update.run(after.stage, today, after.heldFrom, after.holdReason, after.version, reference)
-        audit.run(reference, before.stage, after.stage, input.actor.trim(), after.holdReason,
-          today, new Date().toISOString())
+        audit.run(
+          reference,
+          before.stage,
+          after.stage,
+          input.actor.trim(),
+          after.holdReason,
+          today,
+          new Date().toISOString(),
+        )
         return after
       })
     },

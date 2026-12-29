@@ -5,12 +5,16 @@ export const services = {
 } as const
 
 export const steps = ['RECEIVED', 'DOCS_CHECKED', 'SUBMITTED', 'ISSUED', 'DELIVERED'] as const
-export type Step = typeof steps[number]
+export type Step = (typeof steps)[number]
 export type Stage = Step | 'ON_HOLD'
 export type Timing = 'Late' | 'At risk' | 'On track' | 'Delivered'
 export const labels: Record<Stage, string> = {
-  RECEIVED: 'Received', DOCS_CHECKED: 'Documents checked', SUBMITTED: 'Submitted',
-  ISSUED: 'Issued', DELIVERED: 'Delivered', ON_HOLD: 'On hold',
+  RECEIVED: 'Received',
+  DOCS_CHECKED: 'Documents checked',
+  SUBMITTED: 'Submitted',
+  ISSUED: 'Issued',
+  DELIVERED: 'Delivered',
+  ON_HOLD: 'On hold',
 }
 
 export interface Order {
