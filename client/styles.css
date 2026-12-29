@@ -302,3 +302,7 @@ textarea { resize: vertical }
   .badge { font-size: 10.5px }
   tbody tr { padding: 10px }
 }
+
+/* Keep the close control reachable above long hold notes and history. */
+.drawer .dialog-content { padding-top: 0 }
+.drawer header { position: sticky; top: 0; z-index: 1; background: white; padding-top: 24px }
