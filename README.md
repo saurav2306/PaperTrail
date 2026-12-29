@@ -4,13 +4,15 @@ An order queue for a document services team and a separate status page for custo
 
 ## Run locally
 
-Use **Node.js 24** with npm. From the repository root, run these three commands in order.
+Use **Node.js 22.17 or later in the 22.x line**, or **Node.js 24**, with npm. If you downloaded a ZIP, open the inner `papertrail` folder containing `package.json` first. From that folder run these three commands in order.
 
 ```sh
 npm ci
 npm test
 npm start
 ```
+
+The scripts enable TypeScript execution explicitly. On Node 22.17, warnings about type stripping or SQLite are expected. The test summary should show 12 passes and zero failures.
 
 Open [Orders](http://127.0.0.1:3000) or [Customer status](http://127.0.0.1:3000/track). The first start creates `data/papertrail.sqlite` and imports `orders.json`. Restarts preserve edits. For a fresh demo, stop the server and move the database file aside before restarting. The tests use separate databases.
 

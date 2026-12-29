@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "^22.17.0 || >=24.0.0"
   },
   "scripts": {
-    "start": "vite build && node server/main.ts",
-    "test": "tsc --noEmit && node --test tests/*.test.ts",
+    "start": "vite build && node --experimental-strip-types server/main.ts",
+    "test": "tsc --noEmit && node --experimental-strip-types --test tests/*.test.ts",
     "build": "vite build",
-    "learn": "node examples/workweek.ts"
+    "learn": "node --experimental-strip-types examples/workweek.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
