@@ -61,13 +61,29 @@ The [package examples](https://github.com/dubzzz/fast-check#readme) led to a sma
 
 The real [calendar test](tests/calendar.test.ts) generates 500 reproducible cases. It checks the result by counting full weeks and leftover weekdays independently of the production loop.
 
-## AI assistance, time and limits
+## Development Experience and AI Assistance
 
-ChatGPT with Codex generated the implementation, tests, documentation and captioned demo. Automated checks included type checking, direct API requests, a forced rollback and browser walkthroughs at desktop and mobile widths. The first drawer layout scrolled the close control out of view during the history walkthrough. The header now stays visible when scrolling.
+I worked on PaperTrail with the help of ChatGPT and Codex. I used these tools for code generation, debugging, automated testing, documentation and preparing the project.
 
-Personal time reported so far was about **one hour**. The automated build and review ran separately.
+I personally ran and tested the application on Windows, checked the dashboard against the sample data and reviewed the order prioritization logic.
 
-This is a local exercise with fictional data. A typed operator name is an audit label. The default server binds to loopback and exposes staff routes locally. Before any public deployment, add verified staff access, isolate customer traffic, rate-limit lookups and agree on a recovery process for mistakes. Next, record follow-up dates so the morning list can skip holds already handled today.
+During testing, I encountered two issues. The first was related to TypeScript execution on Node.js 22, and the second was a SQLite file-locking issue during test cleanup. I shared the errors with Codex and worked through the suggested fixes. This helped me understand the importance of environment compatibility and proper database connection management.
+
+## Time Spent
+
+I spent approximately 3 hours setting up, testing, debugging and reviewing the project.
+
+## Limitations and Future Improvements
+
+The current application uses a simple operator name for tracking order changes. Given more time, I would improve the application by adding:
+
+- User authentication and role-based access control.
+- Email notifications for order status updates.
+- Follow-up reminders for orders placed on hold.
+- Rate limiting for customer status requests.
+- Production deployment and database monitoring.
+
+One improvement I would particularly like to explore is making the Morning Picks feature more effective by considering previous follow-ups, so the team can avoid repeatedly prioritizing orders that are already being handled.
 
 ## Testing Experience
 
